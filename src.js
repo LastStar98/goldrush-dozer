@@ -150,12 +150,12 @@ let round=0,best=0
 try{round=clamp(+localStorage.dozerRound||0,0,2);muted=localStorage.dozerMuted==='1'}catch{}
 function audio(){if(muted)return;try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}}
 function ding(freq,dur=.11,delay=0){
- if(!ac||muted)return
+ if(!ac||muted||ac.state!=="running")return
  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay
  o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur)
  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur)
 }
-function cheer(msg){$('#toast').textContent=msg;flash=1.6;[523,659,784,1047].forEach((f,i)=>ding(f,.26,.085*i));navigator.vibrate?.(26)}
+function cheer(msg){$('#toast').textContent=msg;flash=1.6;[523,659,784,1047].forEach((f,i)=>ding(f,.26,.085*i));if(navigator.userActivation?.hasBeenActive)navigator.vibrate?.(26)}
 function coin(x,z,v=1,stage=0,jump=0){
  return {x,z,v,stage,h:0,vy:jump,spin:rand()*6,phase:rand()*6,tilt:rand()*.42,stack:rand()*.13}
 }
@@ -224,9 +224,11 @@ soundUI()
 function begin(){started=true;$('#hand').style.display='none'}
 canvas.onpointerdown=e=>{
  if(paused||touch.id!==null)return
- begin();audio();canvas.setPointerCapture(e.pointerId);touch.id=e.pointerId;touch.sx=e.clientX;touch.sy=e.clientY
+ begin();if(e.pointerType==="mouse")audio();canvas.setPointerCapture(e.pointerId);touch.id=e.pointerId;touch.sx=e.clientX;touch.sy=e.clientY
  let rect=canvas.getBoundingClientRect();Object.assign($('#pad').style,{display:'block',left:e.clientX-rect.left-58+'px',top:e.clientY-rect.top-58+'px'});$('#knob').style.transform='none'
 }
+canvas.addEventListener('pointerup',audio)
+canvas.addEventListener('touchend',audio,{passive:true})
 canvas.onpointermove=e=>{
  if(e.pointerId!==touch.id)return
  let x=e.clientX-touch.sx,y=e.clientY-touch.sy,k=Math.max(44,dist(x,y))
