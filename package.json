@@ -1,0 +1,1 @@
+{"name":"goldrush-dozer","private":true,"version":"1.0.0","scripts":{"build":"esbuild src.js --bundle --minify --outfile=game.js"},"dependencies":{"three":"0.180.0"},"devDependencies":{"esbuild":"0.25.12"}}
